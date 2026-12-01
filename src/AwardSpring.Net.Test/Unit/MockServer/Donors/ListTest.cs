@@ -27,6 +27,7 @@ public class ListTest : BaseMockServerTest
                   "email": "email",
                   "organization": "organization",
                   "phone": "phone",
+                  "external_id": "external_id",
                   "role": "Individual",
                   "archived": true,
                   "level": "Annual",
@@ -34,6 +35,9 @@ public class ListTest : BaseMockServerTest
                   "lifetime_giving": 1.1,
                   "giving_status": "Recurring",
                   "last_changed_at": 1,
+                  "custom_fields": [
+                    {}
+                  ],
                   "deleted": true,
                   "removed_at": 1
                 }

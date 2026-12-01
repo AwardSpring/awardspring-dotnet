@@ -41,6 +41,13 @@ public record DonorListItemV1 : IJsonOnDeserialized
     public string? Phone { get; set; }
 
     /// <summary>
+    /// The donor's External ID, the ID the institution gives the donor in its own files and shows as External
+    /// System ID on the donor's page. Null when the donor has none.
+    /// </summary>
+    [JsonPropertyName("external_id")]
+    public string? ExternalId { get; set; }
+
+    /// <summary>
     /// Whether this is an individual donor or a donor organization: `Individual` or
     /// `Organization`. Mirrors the `role` field on the create request.
     /// </summary>
@@ -113,6 +120,16 @@ public record DonorListItemV1 : IJsonOnDeserialized
     /// </summary>
     [JsonPropertyName("last_changed_at")]
     public int? LastChangedAt { get; set; }
+
+    /// <summary>
+    /// Present only when the list was requested with `include_custom_fields=true`: the institution's donor
+    /// custom fields that apply to this kind of donor (individual or organization), in the order the institution
+    /// lists them, each with this donor's answer, as the donor's profile shows them. A field the donor has not
+    /// answered is included with no answer. Each field carries `name`, `kind`, `value` and
+    /// `selected` but not `choices`: the donor's profile lists a field's choices. Otherwise the key is omitted.
+    /// </summary>
+    [JsonPropertyName("custom_fields")]
+    public IEnumerable<DonorCustomFieldV1>? CustomFields { get; set; }
 
     /// <summary>
     /// Present, and `true`, only on a donor that was removed. Removed donors appear only in a donors

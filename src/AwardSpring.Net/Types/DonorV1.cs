@@ -39,6 +39,13 @@ public record DonorV1 : IJsonOnDeserialized
     public string? Phone { get; set; }
 
     /// <summary>
+    /// The donor's External ID, the ID the institution gives the donor in its own files and shows as External
+    /// System ID on the donor's page. Null when the donor has none.
+    /// </summary>
+    [JsonPropertyName("external_id")]
+    public string? ExternalId { get; set; }
+
+    /// <summary>
     /// Whether this is an individual donor or a donor organization: `Individual` or
     /// `Organization`. Mirrors the `role` field on the create request.
     /// </summary>

@@ -48,6 +48,22 @@ public record DonorDetailV1 : IJsonOnDeserialized
     public IEnumerable<string>? EmailOptOuts { get; set; }
 
     /// <summary>
+    /// The donor's additional emails, the ones listed under the main email on the donor's Contact card, each with
+    /// its type, in the card's order. Empty when the donor has none, and empty when the donor's contact details are
+    /// hidden from the person reading.
+    /// </summary>
+    [JsonPropertyName("additional_emails")]
+    public IEnumerable<DonorAdditionalEmailV1>? AdditionalEmails { get; set; }
+
+    /// <summary>
+    /// The donor's links to other donors, as the donor's page lists them on this donor's side, each with the other
+    /// donor's id, name and type. Empty when the donor has none. Older free-text relationships that are not
+    /// linked to another donor are not included.
+    /// </summary>
+    [JsonPropertyName("relationships")]
+    public IEnumerable<DonorRelationshipV1>? Relationships { get; set; }
+
+    /// <summary>
     /// The donor's stored ID: 9 characters, sent exactly as stored. A dry-run create returns
     /// `null`, because no donor was saved.
     /// </summary>
@@ -65,6 +81,13 @@ public record DonorDetailV1 : IJsonOnDeserialized
 
     [JsonPropertyName("phone")]
     public string? Phone { get; set; }
+
+    /// <summary>
+    /// The donor's External ID, the ID the institution gives the donor in its own files and shows as External
+    /// System ID on the donor's page. Null when the donor has none.
+    /// </summary>
+    [JsonPropertyName("external_id")]
+    public string? ExternalId { get; set; }
 
     /// <summary>
     /// Whether this is an individual donor or a donor organization: `Individual` or

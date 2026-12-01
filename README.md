@@ -110,6 +110,18 @@ await client.Gifts.GetAsync(new GetGiftsRequest { Id = "id" });
 using AwardSpring.Net;
 
 var client = new AwardspringApiClient("API_KEY");
+var items = await client.GiftImports.ListAsync(new ListGiftImportsRequest());
+
+await foreach (var item in items)
+{
+    // do something with item
+}
+```
+
+```csharp
+using AwardSpring.Net;
+
+var client = new AwardspringApiClient("API_KEY");
 var items = await client.Scholarships.ListAsync(new ListScholarshipsRequest());
 
 await foreach (var item in items)
@@ -170,6 +182,29 @@ await foreach (var item in items)
 using AwardSpring.Net;
 
 var client = new AwardspringApiClient("API_KEY");
+await client.Scholarships.ListReviewResultsAsync(
+    new ListReviewResultsScholarshipsRequest { ScholarshipId = "scholarshipId" }
+);
+```
+
+```csharp
+using AwardSpring.Net;
+
+var client = new AwardspringApiClient("API_KEY");
+var items = await client.Scholarships.GetQualifiedStudentsAsync(
+    new GetQualifiedStudentsScholarshipsRequest { ScholarshipId = "scholarshipId" }
+);
+
+await foreach (var item in items)
+{
+    // do something with item
+}
+```
+
+```csharp
+using AwardSpring.Net;
+
+var client = new AwardspringApiClient("API_KEY");
 var items = await client.Students.ListAsync(new ListStudentsRequest());
 
 await foreach (var item in items)
@@ -183,6 +218,39 @@ using AwardSpring.Net;
 
 var client = new AwardspringApiClient("API_KEY");
 await client.Students.GetAsync(new GetStudentsRequest { Id = "id" });
+```
+
+```csharp
+using AwardSpring.Net;
+
+var client = new AwardspringApiClient("API_KEY");
+await client.Students.GetQualificationsAsync(new GetQualificationsStudentsRequest { Id = "id" });
+```
+
+```csharp
+using AwardSpring.Net;
+
+var client = new AwardspringApiClient("API_KEY");
+await client.Students.GetAnswersAsync(new GetAnswersStudentsRequest { Id = "id", Q = "q" });
+```
+
+```csharp
+using AwardSpring.Net;
+
+var client = new AwardspringApiClient("API_KEY");
+await client.StudentImports.GetAsync(new GetStudentImportsRequest { ImportId = "importId" });
+```
+
+```csharp
+using AwardSpring.Net;
+
+var client = new AwardspringApiClient("API_KEY");
+var items = await client.StudentImports.ListProblemsAsync(new ListProblemsStudentImportsRequest());
+
+await foreach (var item in items)
+{
+    // do something with item
+}
 ```
 
 ```csharp
@@ -214,6 +282,18 @@ using AwardSpring.Net;
 
 var client = new AwardspringApiClient("API_KEY");
 var items = await client.Funds.ListAsync(new ListFundsRequest());
+
+await foreach (var item in items)
+{
+    // do something with item
+}
+```
+
+```csharp
+using AwardSpring.Net;
+
+var client = new AwardspringApiClient("API_KEY");
+var items = await client.Campaigns.ListAsync(new ListCampaignsRequest());
 
 await foreach (var item in items)
 {
@@ -336,6 +416,18 @@ await foreach (var item in items)
 using AwardSpring.Net;
 
 var client = new AwardspringApiClient("API_KEY");
+var items = await client.ReviewerAssignments.ListProgressAsync(new ListProgressReviewerAssignmentsRequest());
+
+await foreach (var item in items)
+{
+    // do something with item
+}
+```
+
+```csharp
+using AwardSpring.Net;
+
+var client = new AwardspringApiClient("API_KEY");
 await client.Donors.CreateAsync(new CreateDonorV1Request());
 ```
 
@@ -402,6 +494,13 @@ using AwardSpring.Net;
 
 var client = new AwardspringApiClient("API_KEY");
 await client.Students.CreateAsync(new CreateStudentV1Request());
+```
+
+```csharp
+using AwardSpring.Net;
+
+var client = new AwardspringApiClient("API_KEY");
+await client.StudentImports.CreateAsync(new CreateStudentImportsRequest());
 ```
 
 ```csharp

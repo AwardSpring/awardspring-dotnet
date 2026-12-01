@@ -5,6 +5,56 @@ namespace AwardSpring.Net;
 public partial interface IStudentsClient
 {
     /// <summary>
+    /// Returns one entry per award cycle, each with one result per scholarship. `verdict` is `qualified`,
+    /// `not_qualified` or `not_checked_yet`, and it is the result the last matching run saved: the same
+    /// answer the student profile gives. For a `not_qualified` scholarship, `missed_rules` lists the
+    /// qualifications the student misses today, each with its group, the rule as the scholarship words it, and what
+    /// the student answered. A student qualifies by meeting every rule of any one group. `note` explains a
+    /// verdict the rules do not explain, for example answers that changed after the last matching run.
+    ///
+    ///
+    /// Without `award_cycle_id` every open award cycle answers; with it, only that cycle. When called on behalf of
+    /// a signed-in person with limited departments, a scholarship outside those departments is left out and
+    /// `scholarships_left_out` counts them. Returns `404 student_not_found`, naming `id` in `param`,
+    /// if no such student belongs to this institution, and `404 award_cycle_not_found` for an award cycle it does
+    /// not have.
+    ///
+    /// `verdict` keeps only scholarships with that result: `qualified` or `not_qualified`; leave it out
+    /// for every scholarship. `scholarship_id` keeps only that one scholarship. Both can be sent together.
+    /// A scholarship that is missing, or outside the caller's departments, returns `404 scholarship_not_found`,
+    /// naming `scholarship_id` in `param`; any other `verdict` returns `400 validation_failed`.
+    /// `scholarships_left_out` still counts every scholarship hidden by departments, whatever the filters.
+    ///
+    ///
+    /// Assistant capability: `springiq_get_student_qualifications`. Required permission: Users (applies when called on behalf of a signed-in person).
+    /// </summary>
+    WithRawResponseTask<StudentQualificationsV1> GetQualificationsAsync(
+        GetQualificationsStudentsRequest request,
+        RequestOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// `q` is required: a word or phrase from the question, matched ignoring case, for example `GPA`.
+    ///             Returns one entry per award cycle with the matching questions, each worded as that cycle's application words
+    ///             it, and the student's `answer`, or `null` when the student has not answered. `answers` is empty
+    ///             for a cycle in which no question matched. Only the general application's questions are searched.
+    ///
+    ///
+    ///             Without `award_cycle_id` every open award cycle answers; with it, only that cycle. Leaving out `q`
+    ///             returns `400 validation_failed`. Returns `404 student_not_found`, naming `id` in `param`, if
+    ///             no such student belongs to this institution.
+    ///
+    ///
+    /// Assistant capability: `springiq_get_student_answers`. Required permission: Users (applies when called on behalf of a signed-in person).
+    /// </summary>
+    WithRawResponseTask<StudentAnswersV1> GetAnswersAsync(
+        GetAnswersStudentsRequest request,
+        RequestOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
     /// Returns one page at a time, covering every student account at the institution — both
     /// registered and prospective. Search with `q`: it splits on spaces and matches each
     /// term against first name, last name, or email. Filter with `student_id` to look a

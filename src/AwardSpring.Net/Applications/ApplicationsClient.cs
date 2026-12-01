@@ -20,7 +20,7 @@ public partial class ApplicationsClient : IApplicationsClient
     /// `404 student_not_found`, naming `user_id` in `param`, when the `user_id` is not
     /// a student at this institution.
     ///
-    /// Assistant capability: `springiq_list_student_applications`. Required permission: Users (applies when called on behalf of a signed-in person).
+    /// Assistant capability: `springiq_list_student_applications`. Required permission: Users (applies when called on behalf of a signed-in person). Required permission without `user_id`: Scholarships (applies when called on behalf of a signed-in person).
     /// </summary>
     private WithRawResponseTask<ApplicationV1ListResponse> ListInternalAsync(
         ListApplicationsRequest request,
@@ -185,7 +185,7 @@ public partial class ApplicationsClient : IApplicationsClient
     /// `404 student_not_found`, naming `user_id` in `param`, when the `user_id` is not
     /// a student at this institution.
     ///
-    /// Assistant capability: `springiq_list_student_applications`. Required permission: Users (applies when called on behalf of a signed-in person).
+    /// Assistant capability: `springiq_list_student_applications`. Required permission: Users (applies when called on behalf of a signed-in person). Required permission without `user_id`: Scholarships (applies when called on behalf of a signed-in person).
     /// </summary>
     /// <example><code>
     /// await client.Applications.ListAsync(new ListApplicationsRequest());

@@ -5,6 +5,49 @@ namespace AwardSpring.Net;
 public partial interface IScholarshipsClient
 {
     /// <summary>
+    /// Returns one page of students in the standard list envelope, each with their stored ID and name. `total_count`
+    /// is always present: the number of students across every page. A student is listed when the saved match result for
+    /// the scholarship is Qualified and the student has no live application to it (applied, awarded or denied); a student
+    /// who withdrew is listed again. Archived and inactive accounts are left out. The result is read in the
+    /// scholarship's own award cycle, which `GET /api/v1/scholarships/{scholarshipId}` names.
+    ///
+    ///
+    /// Returns `404 scholarship_not_found`, naming `scholarship_id` in `param`, for a scholarship the
+    /// institution does not have. When called on behalf of a signed-in person, a scholarship outside their departments
+    /// answers the same way, and the person needs both the Scholarships and Users permissions.
+    ///
+    ///
+    /// Assistant capability: `springiq_get_scholarship_qualified_students`. Required permission: Scholarships (applies when called on behalf of a signed-in person).
+    /// </summary>
+    Task<Pager<QualifiedStudentV1>> GetQualifiedStudentsAsync(
+        GetQualifiedStudentsScholarshipsRequest request,
+        RequestOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Ranks the scholarship's Applied, Awarded and Denied applications by score, highest first, ties by last name,
+    /// the order and numbers of the Award & Deny grid sorted by Score. Each row has the applicant, the
+    /// application's `application_status`, and the score; an applicant with no score yet has
+    /// `score` null and is listed last. On a scholarship whose review group has two panels, rows also carry the
+    /// panel 2 score. Saved Award & Deny filters are not applied.
+    ///
+    /// <b>This is the top N and has no next page.</b>`limit` is the number of applicants to list, 25 by
+    /// default and capped at 100: a larger value is read as 100. `has_more` is always `false` and no
+    /// cursor is given; `total_count` is how many applicants are ranked in all. A scholarship that does not
+    /// exist at your institution, including one from another institution, or one outside the departments of a
+    /// department-limited person, returns `404 scholarship_not_found`.
+    ///
+    ///
+    /// Assistant capability: `springiq_list_review_results`. Required permission: Scholarships (applies when called on behalf of a signed-in person).
+    /// </summary>
+    WithRawResponseTask<ScholarshipReviewResultV1ListResponse> ListReviewResultsAsync(
+        ListReviewResultsScholarshipsRequest request,
+        RequestOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
     /// Returns the scholarships belonging to the institution your API key is issued for, in the list
     /// envelope (`object: "list"`, `has_more`, `next_cursor`, `previous_cursor`,
     /// `data`). Page forward by passing the returned `next_cursor` as `starting_after`;

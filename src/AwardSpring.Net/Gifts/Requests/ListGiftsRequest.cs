@@ -13,6 +13,42 @@ public record ListGiftsRequest
     public string? DonorId { get; set; }
 
     /// <summary>
+    /// Optional campaign scope (`?campaign_id=`): a campaign's stored ID, as the campaigns list returns it. Lists only the
+    /// gifts and pledges recorded to that campaign. An ID that is not one of this institution's campaigns returns
+    /// `404 campaign_not_found`. It cannot be combined with `changed_since`.
+    /// </summary>
+    [JsonIgnore]
+    public string? CampaignId { get; set; }
+
+    /// <summary>
+    /// Set `true` (`?include_custom_fields=true`) to return the answers to the school's gift custom fields in
+    /// `custom_fields` on every gift and pledge: each field that applies to the record's kind, with its answer, or no
+    /// value when it has none. Leave it out, or send `false`, and the rows carry no `custom_fields`.
+    /// </summary>
+    [JsonIgnore]
+    public bool? IncludeCustomFields { get; set; }
+
+    /// <summary>
+    /// Only gifts and pledges whose answer to this gift custom field matches `custom_field_value`
+    /// (`?custom_field=Sport&custom_field_value=Basketball`). The name is not case sensitive. A name no gift custom field
+    /// has, or that more than one has, returns `400 validation_failed` with `param` set to `custom_field`. Sending
+    /// it without `custom_field_value` returns `400 validation_failed` with `param` set to
+    /// `custom_field_value`. Only text, number, date, single select and multiple select fields can be filtered. It cannot
+    /// be combined with `changed_since`.
+    /// </summary>
+    [JsonIgnore]
+    public string? CustomField { get; set; }
+
+    /// <summary>
+    /// The answer `custom_field` must equal. A text field matches ignoring case, a number field by its number with
+    /// trailing zeros ignored (`42` finds 42, 42.0 and 42.00), a date field written `yyyy-MM-dd` or `yyyyMMdd`,
+    /// and a select field when the chosen option has that name. Sending it without `custom_field` returns
+    /// `400 validation_failed` with `param` set to `custom_field`.
+    /// </summary>
+    [JsonIgnore]
+    public string? CustomFieldValue { get; set; }
+
+    /// <summary>
     /// Record-type filter (`?type=`): `gift` or `pledge`. Omit for both.
     /// </summary>
     [JsonIgnore]
@@ -40,7 +76,7 @@ public record ListGiftsRequest
     /// `donor_id` or `type`, a gift or pledge that moved to another donor or switched between gift
     /// and pledge is listed that way too, at the time it changed, unless it matches the list again. Start the
     /// next sync from the list's `complete_up_to`. A time in the future, or anything but a whole number
-    /// of seconds, returns `400 validation_failed`. It cannot be combined with `q` or `sort`.
+    /// of seconds, returns `400 validation_failed`. It cannot be combined with `q`, `sort`, `custom_field` or `campaign_id`.
     /// </summary>
     [JsonIgnore]
     public int? ChangedSince { get; set; }

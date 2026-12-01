@@ -107,4 +107,31 @@ public partial interface IReviewerAssignmentsClient
         RequestOptions? options = null,
         CancellationToken cancellationToken = default
     );
+
+    /// <summary>
+    /// Returns one row per review group, in the standard list envelope. Each row names the group and its award cycle
+    /// and lists its reviewers; each reviewer has `reviews_completed` and `reviews_assigned`, equal to the
+    /// Reviewer Assignment tab's Completed and Assigned for that group and panel. A reviewer in the group with
+    /// nothing assigned is listed with 0 of 0. On a group with two panels a reviewer is listed once per panel, with
+    /// `panel` set to `1` or `2`; `panel` is null on a group with one panel.
+    ///
+    ///
+    /// With no filter, lists every review group in the current award cycle. Send `award_cycle_id` to list
+    /// another cycle. Name one group by `review_group_id`, its stored ID, or by `review_group_name`,
+    /// optionally with `award_cycle_id` to say which cycle's group is meant. A group that does not exist at
+    /// your institution, including one from another institution, returns `404 review_group_not_found`, and so
+    /// does a name that fits no group. A name that fits more than one group returns `400 validation_failed`
+    /// naming each. Send `behind_only=true` to list only reviewers who have finished fewer reviews than they
+    /// were given; a group with no such reviewer is still listed, with no reviewers. Send the same filters on every
+    /// page: they are recorded in the cursor, and a page request whose filters do not match the cursor's is
+    /// refused.
+    ///
+    ///
+    /// Assistant capability: `springiq_get_review_progress`.
+    /// </summary>
+    Task<Pager<ReviewProgressV1>> ListProgressAsync(
+        ListProgressReviewerAssignmentsRequest request,
+        RequestOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
 }

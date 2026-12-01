@@ -120,6 +120,12 @@ public record DonorActivityV1 : IJsonOnDeserialized
     public string? CampaignId { get; set; }
 
     /// <summary>
+    /// The name of the campaign (logged monetary activities); null when there is no campaign.
+    /// </summary>
+    [JsonPropertyName("campaign_name")]
+    public string? CampaignName { get; set; }
+
+    /// <summary>
     /// The stored ID of the staff member the activity is assigned to (logged activities); null otherwise.
     /// </summary>
     [JsonPropertyName("assigned_to_user_id")]

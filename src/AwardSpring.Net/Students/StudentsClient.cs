@@ -12,6 +12,319 @@ public partial class StudentsClient : IStudentsClient
         _client = client;
     }
 
+    private async Task<WithRawResponse<StudentQualificationsV1>> GetQualificationsAsyncCore(
+        GetQualificationsStudentsRequest request,
+        RequestOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var _queryString = new AwardSpring.Net.Core.QueryStringBuilder.Builder(capacity: 3)
+            .Add("award_cycle_id", request.AwardCycleId)
+            .Add("verdict", request.Verdict)
+            .Add("scholarship_id", request.ScholarshipId)
+            .MergeAdditional(options?.AdditionalQueryParameters)
+            .Build();
+        var _headers = await new AwardSpring.Net.Core.HeadersBuilder.Builder()
+            .Add(_client.Options.Headers)
+            .Add(_client.Options.AdditionalHeaders)
+            .Add(options?.AdditionalHeaders)
+            .BuildAsync()
+            .ConfigureAwait(false);
+        var response = await _client
+            .SendRequestAsync(
+                new JsonRequest
+                {
+                    Method = HttpMethod.Get,
+                    Path = string.Format(
+                        "api/v1/students/{0}/qualifications",
+                        ValueConvert.ToPathParameterString(request.Id)
+                    ),
+                    QueryString = _queryString,
+                    Headers = _headers,
+                    Options = options,
+                },
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        if (response.StatusCode is >= 200 and < 400)
+        {
+            var responseBody = await response
+                .Raw.Content.ReadAsStringAsync(cancellationToken)
+                .ConfigureAwait(false);
+            try
+            {
+                var responseData = JsonUtils.Deserialize<StudentQualificationsV1>(responseBody)!;
+                return new WithRawResponse<StudentQualificationsV1>()
+                {
+                    Data = responseData,
+                    RawResponse = new AwardSpring.Net.RawResponse()
+                    {
+                        StatusCode = response.Raw.StatusCode,
+                        Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
+                        Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                    },
+                };
+            }
+            catch (JsonException e)
+            {
+                throw new AwardspringApiApiException(
+                    "Failed to deserialize response",
+                    response.StatusCode,
+                    responseBody,
+                    e,
+                    rawResponse: new AwardSpring.Net.RawResponse()
+                    {
+                        StatusCode = response.Raw.StatusCode,
+                        Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
+                        Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                    }
+                );
+            }
+        }
+        {
+            var responseBody = await response
+                .Raw.Content.ReadAsStringAsync(cancellationToken)
+                .ConfigureAwait(false);
+            try
+            {
+                switch (response.StatusCode)
+                {
+                    case 400:
+                        throw new BadRequestError(
+                            JsonUtils.Deserialize<V1ErrorEnvelope>(responseBody),
+                            rawResponse: new AwardSpring.Net.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                    case 401:
+                        throw new UnauthorizedError(
+                            JsonUtils.Deserialize<string>(responseBody),
+                            rawResponse: new AwardSpring.Net.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                    case 403:
+                        throw new ForbiddenError(
+                            JsonUtils.Deserialize<V1ErrorEnvelope>(responseBody),
+                            rawResponse: new AwardSpring.Net.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                    case 404:
+                        throw new NotFoundError(
+                            JsonUtils.Deserialize<V1ErrorEnvelope>(responseBody),
+                            rawResponse: new AwardSpring.Net.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                    case 429:
+                        throw new TooManyRequestsError(
+                            JsonUtils.Deserialize<V1ErrorEnvelope>(responseBody),
+                            rawResponse: new AwardSpring.Net.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                }
+            }
+            catch (JsonException)
+            {
+                // unable to map error response, throwing generic error
+            }
+            throw new AwardspringApiApiException(
+                $"Error with status code {response.StatusCode}",
+                response.StatusCode,
+                responseBody,
+                rawResponse: new AwardSpring.Net.RawResponse()
+                {
+                    StatusCode = response.Raw.StatusCode,
+                    Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
+                    Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                }
+            );
+        }
+    }
+
+    private async Task<WithRawResponse<StudentAnswersV1>> GetAnswersAsyncCore(
+        GetAnswersStudentsRequest request,
+        RequestOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var _queryString = new AwardSpring.Net.Core.QueryStringBuilder.Builder(capacity: 2)
+            .Add("q", request.Q)
+            .Add("award_cycle_id", request.AwardCycleId)
+            .MergeAdditional(options?.AdditionalQueryParameters)
+            .Build();
+        var _headers = await new AwardSpring.Net.Core.HeadersBuilder.Builder()
+            .Add(_client.Options.Headers)
+            .Add(_client.Options.AdditionalHeaders)
+            .Add(options?.AdditionalHeaders)
+            .BuildAsync()
+            .ConfigureAwait(false);
+        var response = await _client
+            .SendRequestAsync(
+                new JsonRequest
+                {
+                    Method = HttpMethod.Get,
+                    Path = string.Format(
+                        "api/v1/students/{0}/answers",
+                        ValueConvert.ToPathParameterString(request.Id)
+                    ),
+                    QueryString = _queryString,
+                    Headers = _headers,
+                    Options = options,
+                },
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        if (response.StatusCode is >= 200 and < 400)
+        {
+            var responseBody = await response
+                .Raw.Content.ReadAsStringAsync(cancellationToken)
+                .ConfigureAwait(false);
+            try
+            {
+                var responseData = JsonUtils.Deserialize<StudentAnswersV1>(responseBody)!;
+                return new WithRawResponse<StudentAnswersV1>()
+                {
+                    Data = responseData,
+                    RawResponse = new AwardSpring.Net.RawResponse()
+                    {
+                        StatusCode = response.Raw.StatusCode,
+                        Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
+                        Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                    },
+                };
+            }
+            catch (JsonException e)
+            {
+                throw new AwardspringApiApiException(
+                    "Failed to deserialize response",
+                    response.StatusCode,
+                    responseBody,
+                    e,
+                    rawResponse: new AwardSpring.Net.RawResponse()
+                    {
+                        StatusCode = response.Raw.StatusCode,
+                        Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
+                        Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                    }
+                );
+            }
+        }
+        {
+            var responseBody = await response
+                .Raw.Content.ReadAsStringAsync(cancellationToken)
+                .ConfigureAwait(false);
+            try
+            {
+                switch (response.StatusCode)
+                {
+                    case 400:
+                        throw new BadRequestError(
+                            JsonUtils.Deserialize<V1ErrorEnvelope>(responseBody),
+                            rawResponse: new AwardSpring.Net.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                    case 401:
+                        throw new UnauthorizedError(
+                            JsonUtils.Deserialize<string>(responseBody),
+                            rawResponse: new AwardSpring.Net.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                    case 403:
+                        throw new ForbiddenError(
+                            JsonUtils.Deserialize<V1ErrorEnvelope>(responseBody),
+                            rawResponse: new AwardSpring.Net.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                    case 404:
+                        throw new NotFoundError(
+                            JsonUtils.Deserialize<V1ErrorEnvelope>(responseBody),
+                            rawResponse: new AwardSpring.Net.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                    case 429:
+                        throw new TooManyRequestsError(
+                            JsonUtils.Deserialize<V1ErrorEnvelope>(responseBody),
+                            rawResponse: new AwardSpring.Net.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                }
+            }
+            catch (JsonException)
+            {
+                // unable to map error response, throwing generic error
+            }
+            throw new AwardspringApiApiException(
+                $"Error with status code {response.StatusCode}",
+                response.StatusCode,
+                responseBody,
+                rawResponse: new AwardSpring.Net.RawResponse()
+                {
+                    StatusCode = response.Raw.StatusCode,
+                    Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
+                    Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                }
+            );
+        }
+    }
+
     /// <summary>
     /// Returns one page at a time, covering every student account at the institution — both
     /// registered and prospective. Search with `q`: it splits on spaces and matches each
@@ -662,6 +975,72 @@ public partial class StudentsClient : IStudentsClient
                 }
             );
         }
+    }
+
+    /// <summary>
+    /// Returns one entry per award cycle, each with one result per scholarship. `verdict` is `qualified`,
+    /// `not_qualified` or `not_checked_yet`, and it is the result the last matching run saved: the same
+    /// answer the student profile gives. For a `not_qualified` scholarship, `missed_rules` lists the
+    /// qualifications the student misses today, each with its group, the rule as the scholarship words it, and what
+    /// the student answered. A student qualifies by meeting every rule of any one group. `note` explains a
+    /// verdict the rules do not explain, for example answers that changed after the last matching run.
+    ///
+    ///
+    /// Without `award_cycle_id` every open award cycle answers; with it, only that cycle. When called on behalf of
+    /// a signed-in person with limited departments, a scholarship outside those departments is left out and
+    /// `scholarships_left_out` counts them. Returns `404 student_not_found`, naming `id` in `param`,
+    /// if no such student belongs to this institution, and `404 award_cycle_not_found` for an award cycle it does
+    /// not have.
+    ///
+    /// `verdict` keeps only scholarships with that result: `qualified` or `not_qualified`; leave it out
+    /// for every scholarship. `scholarship_id` keeps only that one scholarship. Both can be sent together.
+    /// A scholarship that is missing, or outside the caller's departments, returns `404 scholarship_not_found`,
+    /// naming `scholarship_id` in `param`; any other `verdict` returns `400 validation_failed`.
+    /// `scholarships_left_out` still counts every scholarship hidden by departments, whatever the filters.
+    ///
+    ///
+    /// Assistant capability: `springiq_get_student_qualifications`. Required permission: Users (applies when called on behalf of a signed-in person).
+    /// </summary>
+    /// <example><code>
+    /// await client.Students.GetQualificationsAsync(new GetQualificationsStudentsRequest { Id = "id" });
+    /// </code></example>
+    public WithRawResponseTask<StudentQualificationsV1> GetQualificationsAsync(
+        GetQualificationsStudentsRequest request,
+        RequestOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return new WithRawResponseTask<StudentQualificationsV1>(
+            GetQualificationsAsyncCore(request, options, cancellationToken)
+        );
+    }
+
+    /// <summary>
+    /// `q` is required: a word or phrase from the question, matched ignoring case, for example `GPA`.
+    ///             Returns one entry per award cycle with the matching questions, each worded as that cycle's application words
+    ///             it, and the student's `answer`, or `null` when the student has not answered. `answers` is empty
+    ///             for a cycle in which no question matched. Only the general application's questions are searched.
+    ///
+    ///
+    ///             Without `award_cycle_id` every open award cycle answers; with it, only that cycle. Leaving out `q`
+    ///             returns `400 validation_failed`. Returns `404 student_not_found`, naming `id` in `param`, if
+    ///             no such student belongs to this institution.
+    ///
+    ///
+    /// Assistant capability: `springiq_get_student_answers`. Required permission: Users (applies when called on behalf of a signed-in person).
+    /// </summary>
+    /// <example><code>
+    /// await client.Students.GetAnswersAsync(new GetAnswersStudentsRequest { Id = "id", Q = "q" });
+    /// </code></example>
+    public WithRawResponseTask<StudentAnswersV1> GetAnswersAsync(
+        GetAnswersStudentsRequest request,
+        RequestOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return new WithRawResponseTask<StudentAnswersV1>(
+            GetAnswersAsyncCore(request, options, cancellationToken)
+        );
     }
 
     /// <summary>

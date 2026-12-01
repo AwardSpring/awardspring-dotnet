@@ -44,11 +44,25 @@ public class GetTest : BaseMockServerTest
               "email_opt_outs": [
                 "email_opt_outs"
               ],
+              "additional_emails": [
+                {
+                  "email": "email",
+                  "type": "type"
+                }
+              ],
+              "relationships": [
+                {
+                  "donor_id": "donor_id",
+                  "name": "name",
+                  "type": "type"
+                }
+              ],
               "id": "id",
               "first_name": "first_name",
               "last_name": "last_name",
               "email": "email",
               "phone": "phone",
+              "external_id": "external_id",
               "role": "Individual",
               "archived": true,
               "date_of_birth": 1,

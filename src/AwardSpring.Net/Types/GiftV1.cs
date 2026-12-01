@@ -77,6 +77,12 @@ public record GiftV1 : IJsonOnDeserialized
     public string? CampaignId { get; set; }
 
     /// <summary>
+    /// The name of the campaign the gift or pledge belongs to, or `null` when it has none.
+    /// </summary>
+    [JsonPropertyName("campaign_name")]
+    public string? CampaignName { get; set; }
+
+    /// <summary>
     /// For a pledge, whether it has been fulfilled.
     /// </summary>
     [JsonPropertyName("is_completed")]
@@ -110,6 +116,14 @@ public record GiftV1 : IJsonOnDeserialized
     /// </summary>
     [JsonPropertyName("last_changed_at")]
     public int? LastChangedAt { get; set; }
+
+    /// <summary>
+    /// Present only when the list was requested with `include_custom_fields=true`: the institution's gift custom
+    /// fields that apply to this kind of record (gift or pledge), in the order the institution lists them, each with this
+    /// record's answer. A field with no answer is included with no value. Otherwise the key is omitted.
+    /// </summary>
+    [JsonPropertyName("custom_fields")]
+    public IEnumerable<GiftCustomFieldAnswerV1>? CustomFields { get; set; }
 
     /// <summary>
     /// Present, and `true`, only on a gift or pledge that was removed. Removed gifts appear only in a

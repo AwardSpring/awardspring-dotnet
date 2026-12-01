@@ -23,6 +23,7 @@ public class UpdateTest : BaseMockServerTest
               "last_name": "last_name",
               "email": "email",
               "phone": "phone",
+              "external_id": "external_id",
               "role": "Individual",
               "archived": true,
               "date_of_birth": 1,

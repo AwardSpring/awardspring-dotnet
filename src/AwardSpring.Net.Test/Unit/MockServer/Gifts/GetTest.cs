@@ -23,6 +23,7 @@ public class GetTest : BaseMockServerTest
               "description": "description",
               "fund_id": "fund_id",
               "campaign_id": "campaign_id",
+              "campaign_name": "campaign_name",
               "is_completed": true,
               "gift_acknowledgement_sent": true,
               "date": 1,
@@ -33,6 +34,16 @@ public class GetTest : BaseMockServerTest
                 }
               ],
               "last_changed_at": 1,
+              "custom_fields": [
+                {
+                  "name": "name",
+                  "kind": "kind",
+                  "value": "value",
+                  "selected": [
+                    "selected"
+                  ]
+                }
+              ],
               "deleted": true,
               "removed_at": 1
             }

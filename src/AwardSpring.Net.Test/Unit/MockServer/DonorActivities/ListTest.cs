@@ -36,6 +36,7 @@ public class ListTest : BaseMockServerTest
                   "gift_acknowledgement_sent": true,
                   "gift_type": "gift_type",
                   "campaign_id": "campaign_id",
+                  "campaign_name": "campaign_name",
                   "assigned_to_user_id": "assigned_to_user_id",
                   "sender_name": "sender_name"
                 }

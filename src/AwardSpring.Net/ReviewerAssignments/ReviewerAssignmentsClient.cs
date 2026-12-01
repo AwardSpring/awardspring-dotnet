@@ -707,6 +707,199 @@ public partial class ReviewerAssignmentsClient : IReviewerAssignmentsClient
     }
 
     /// <summary>
+    /// Returns one row per review group, in the standard list envelope. Each row names the group and its award cycle
+    /// and lists its reviewers; each reviewer has `reviews_completed` and `reviews_assigned`, equal to the
+    /// Reviewer Assignment tab's Completed and Assigned for that group and panel. A reviewer in the group with
+    /// nothing assigned is listed with 0 of 0. On a group with two panels a reviewer is listed once per panel, with
+    /// `panel` set to `1` or `2`; `panel` is null on a group with one panel.
+    ///
+    ///
+    /// With no filter, lists every review group in the current award cycle. Send `award_cycle_id` to list
+    /// another cycle. Name one group by `review_group_id`, its stored ID, or by `review_group_name`,
+    /// optionally with `award_cycle_id` to say which cycle's group is meant. A group that does not exist at
+    /// your institution, including one from another institution, returns `404 review_group_not_found`, and so
+    /// does a name that fits no group. A name that fits more than one group returns `400 validation_failed`
+    /// naming each. Send `behind_only=true` to list only reviewers who have finished fewer reviews than they
+    /// were given; a group with no such reviewer is still listed, with no reviewers. Send the same filters on every
+    /// page: they are recorded in the cursor, and a page request whose filters do not match the cursor's is
+    /// refused.
+    ///
+    ///
+    /// Assistant capability: `springiq_get_review_progress`.
+    /// </summary>
+    private WithRawResponseTask<ReviewProgressV1ListResponse> ListProgressInternalAsync(
+        ListProgressReviewerAssignmentsRequest request,
+        RequestOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return new WithRawResponseTask<ReviewProgressV1ListResponse>(
+            ListProgressInternalAsyncCore(request, options, cancellationToken)
+        );
+    }
+
+    private async Task<WithRawResponse<ReviewProgressV1ListResponse>> ListProgressInternalAsyncCore(
+        ListProgressReviewerAssignmentsRequest request,
+        RequestOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var _queryString = new AwardSpring.Net.Core.QueryStringBuilder.Builder(capacity: 8)
+            .Add("review_group_id", request.ReviewGroupId)
+            .Add("review_group_name", request.ReviewGroupName)
+            .Add("award_cycle_id", request.AwardCycleId)
+            .Add("behind_only", request.BehindOnly)
+            .Add("limit", request.Limit)
+            .Add("starting_after", request.StartingAfter)
+            .Add("ending_before", request.EndingBefore)
+            .Add("include", request.Include)
+            .MergeAdditional(options?.AdditionalQueryParameters)
+            .Build();
+        var _headers = await new AwardSpring.Net.Core.HeadersBuilder.Builder()
+            .Add(_client.Options.Headers)
+            .Add(_client.Options.AdditionalHeaders)
+            .Add(options?.AdditionalHeaders)
+            .BuildAsync()
+            .ConfigureAwait(false);
+        var response = await _client
+            .SendRequestAsync(
+                new JsonRequest
+                {
+                    Method = HttpMethod.Get,
+                    Path = "api/v1/review-progress",
+                    QueryString = _queryString,
+                    Headers = _headers,
+                    Options = options,
+                },
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        if (response.StatusCode is >= 200 and < 400)
+        {
+            var responseBody = await response
+                .Raw.Content.ReadAsStringAsync(cancellationToken)
+                .ConfigureAwait(false);
+            try
+            {
+                var responseData = JsonUtils.Deserialize<ReviewProgressV1ListResponse>(
+                    responseBody
+                )!;
+                return new WithRawResponse<ReviewProgressV1ListResponse>()
+                {
+                    Data = responseData,
+                    RawResponse = new AwardSpring.Net.RawResponse()
+                    {
+                        StatusCode = response.Raw.StatusCode,
+                        Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
+                        Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                    },
+                };
+            }
+            catch (JsonException e)
+            {
+                throw new AwardspringApiApiException(
+                    "Failed to deserialize response",
+                    response.StatusCode,
+                    responseBody,
+                    e,
+                    rawResponse: new AwardSpring.Net.RawResponse()
+                    {
+                        StatusCode = response.Raw.StatusCode,
+                        Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
+                        Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                    }
+                );
+            }
+        }
+        {
+            var responseBody = await response
+                .Raw.Content.ReadAsStringAsync(cancellationToken)
+                .ConfigureAwait(false);
+            try
+            {
+                switch (response.StatusCode)
+                {
+                    case 400:
+                        throw new BadRequestError(
+                            JsonUtils.Deserialize<V1ErrorEnvelope>(responseBody),
+                            rawResponse: new AwardSpring.Net.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                    case 401:
+                        throw new UnauthorizedError(
+                            JsonUtils.Deserialize<string>(responseBody),
+                            rawResponse: new AwardSpring.Net.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                    case 403:
+                        throw new ForbiddenError(
+                            JsonUtils.Deserialize<V1ErrorEnvelope>(responseBody),
+                            rawResponse: new AwardSpring.Net.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                    case 404:
+                        throw new NotFoundError(
+                            JsonUtils.Deserialize<V1ErrorEnvelope>(responseBody),
+                            rawResponse: new AwardSpring.Net.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                    case 429:
+                        throw new TooManyRequestsError(
+                            JsonUtils.Deserialize<V1ErrorEnvelope>(responseBody),
+                            rawResponse: new AwardSpring.Net.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                }
+            }
+            catch (JsonException)
+            {
+                // unable to map error response, throwing generic error
+            }
+            throw new AwardspringApiApiException(
+                $"Error with status code {response.StatusCode}",
+                response.StatusCode,
+                responseBody,
+                rawResponse: new AwardSpring.Net.RawResponse()
+                {
+                    StatusCode = response.Raw.StatusCode,
+                    Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
+                    Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                }
+            );
+        }
+    }
+
+    /// <summary>
     /// Returns one row per pair, as the Reviewer Assignment tab shows them, in the standard list envelope. Each row
     /// has the group's name and award cycle, the panel number on a group with two panels, and the reviewer and the
     /// applicant with name, email and stored ID. Rows are ordered by panel, then reviewer, then applicant.
@@ -878,6 +1071,65 @@ public partial class ReviewerAssignmentsClient : IReviewerAssignmentsClient
                 options,
                 async (request, options, cancellationToken) =>
                     await ListJobRowsInternalAsync(request, options, cancellationToken)
+                        .WithRawResponse(),
+                (request, cursor) =>
+                {
+                    request.StartingAfter = cursor;
+                },
+                response => response.NextCursor,
+                response => response.Data?.ToList(),
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        return pager;
+    }
+
+    /// <summary>
+    /// Returns one row per review group, in the standard list envelope. Each row names the group and its award cycle
+    /// and lists its reviewers; each reviewer has `reviews_completed` and `reviews_assigned`, equal to the
+    /// Reviewer Assignment tab's Completed and Assigned for that group and panel. A reviewer in the group with
+    /// nothing assigned is listed with 0 of 0. On a group with two panels a reviewer is listed once per panel, with
+    /// `panel` set to `1` or `2`; `panel` is null on a group with one panel.
+    ///
+    ///
+    /// With no filter, lists every review group in the current award cycle. Send `award_cycle_id` to list
+    /// another cycle. Name one group by `review_group_id`, its stored ID, or by `review_group_name`,
+    /// optionally with `award_cycle_id` to say which cycle's group is meant. A group that does not exist at
+    /// your institution, including one from another institution, returns `404 review_group_not_found`, and so
+    /// does a name that fits no group. A name that fits more than one group returns `400 validation_failed`
+    /// naming each. Send `behind_only=true` to list only reviewers who have finished fewer reviews than they
+    /// were given; a group with no such reviewer is still listed, with no reviewers. Send the same filters on every
+    /// page: they are recorded in the cursor, and a page request whose filters do not match the cursor's is
+    /// refused.
+    ///
+    ///
+    /// Assistant capability: `springiq_get_review_progress`.
+    /// </summary>
+    /// <example><code>
+    /// await client.ReviewerAssignments.ListProgressAsync(new ListProgressReviewerAssignmentsRequest());
+    /// </code></example>
+    public async Task<Pager<ReviewProgressV1>> ListProgressAsync(
+        ListProgressReviewerAssignmentsRequest request,
+        RequestOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (request is not null)
+        {
+            request = request with { };
+        }
+        var pager = await CursorPager<
+            ListProgressReviewerAssignmentsRequest,
+            RequestOptions?,
+            ReviewProgressV1ListResponse,
+            string?,
+            ReviewProgressV1
+        >
+            .CreateInstanceAsync(
+                request,
+                options,
+                async (request, options, cancellationToken) =>
+                    await ListProgressInternalAsync(request, options, cancellationToken)
                         .WithRawResponse(),
                 (request, cursor) =>
                 {
