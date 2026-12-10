@@ -22,7 +22,7 @@ public class ListTest : BaseMockServerTest
               "data": [
                 {
                   "id": "id",
-                  "fund_id": "fund_id",
+                  "name": "name",
                   "remaining_balance": 1.1,
                   "fund_type": "fund_type",
                   "is_endowed": true

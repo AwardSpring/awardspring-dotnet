@@ -19,6 +19,8 @@ public class GetTest : BaseMockServerTest
                 "lifetime_gift_count": 1,
                 "year_total": 1.1,
                 "year_gift_count": 1,
+                "fiscal_year_total": 1.1,
+                "fiscal_year_gift_count": 1,
                 "last_gift": 1.1,
                 "last_gift_date": 1,
                 "include_soft_credits": true,
