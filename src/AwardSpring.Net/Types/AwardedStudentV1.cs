@@ -29,7 +29,7 @@ public record AwardedStudentV1 : IJsonOnDeserialized
     public string? Id { get; set; }
 
     /// <summary>
-    /// The award's 8-character award code. May be empty on awards made before award codes existed.
+    /// The award's 8-character award code. Given the first time the application is awarded, it never changes after that.
     /// </summary>
     [JsonPropertyName("award_code")]
     public string? AwardCode { get; set; }

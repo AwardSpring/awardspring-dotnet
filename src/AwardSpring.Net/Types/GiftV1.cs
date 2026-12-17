@@ -33,6 +33,13 @@ public record GiftV1 : IJsonOnDeserialized
     public string? DonorId { get; set; }
 
     /// <summary>
+    /// The donor's name: an organization's name for an organization donor, otherwise the person's first and last
+    /// name. `null` when the donor has no name recorded.
+    /// </summary>
+    [JsonPropertyName("donor_name")]
+    public string? DonorName { get; set; }
+
+    /// <summary>
     /// `gift` for money already given, or `pledge` for money promised.
     /// </summary>
     [JsonPropertyName("type")]

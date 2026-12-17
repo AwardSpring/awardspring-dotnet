@@ -31,6 +31,7 @@ public class GetTest : BaseMockServerTest
               "campaign_id": "campaign_id",
               "campaign_name": "campaign_name",
               "assigned_to_user_id": "assigned_to_user_id",
+              "assigned_to_name": "assigned_to_name",
               "sender_name": "sender_name"
             }
             """;

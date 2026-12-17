@@ -53,6 +53,10 @@ public record DonorQuickStatsV1 : IJsonOnDeserialized
     [JsonPropertyName("last_gift")]
     public double? LastGift { get; set; }
 
+    /// <summary>
+    /// When the donor's most recent gift was made, as the institution's own wall-clock time sent as epoch seconds, the same as a gift's `date`.
+    /// The number is not a true UTC moment: read it as UTC and show it as is; do not convert it to the viewer's time zone.
+    /// </summary>
     [JsonPropertyName("last_gift_date")]
     public int? LastGiftDate { get; set; }
 

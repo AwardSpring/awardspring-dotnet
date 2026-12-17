@@ -132,6 +132,15 @@ public record DonorActivityV1 : IJsonOnDeserialized
     public string? AssignedToUserId { get; set; }
 
     /// <summary>
+    /// The name of the staff member the activity is assigned to (logged activities): their first and last
+    /// name, or `"AwardSpring staff"` when the activity is assigned to a member of AwardSpring's own
+    /// support staff. Null when the activity is assigned to no one, and for emails, text messages, awards
+    /// and applications.
+    /// </summary>
+    [JsonPropertyName("assigned_to_name")]
+    public string? AssignedToName { get; set; }
+
+    /// <summary>
     /// Sender display name (system emails only); null otherwise.
     /// </summary>
     [JsonPropertyName("sender_name")]

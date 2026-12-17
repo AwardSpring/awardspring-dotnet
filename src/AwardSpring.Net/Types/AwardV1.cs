@@ -30,8 +30,8 @@ public record AwardV1 : IJsonOnDeserialized
     public string? Id { get; set; }
 
     /// <summary>
-    /// The 8-character award code AwardSpring issued when the application was awarded. Null when none was issued,
-    /// as on applications awarded before award codes existed.
+    /// The 8-character award code AwardSpring gives the application the first time it is awarded. It never changes
+    /// after that, even when the award is denied or taken back and the application is awarded again.
     /// </summary>
     [JsonPropertyName("award_code")]
     public string? AwardCode { get; set; }

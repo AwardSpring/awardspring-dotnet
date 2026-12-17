@@ -20,6 +20,7 @@ public class CreateTest : BaseMockServerTest
             {
               "id": "id",
               "donor_id": "donor_id",
+              "donor_name": "donor_name",
               "type": "type",
               "gift_type": "gift_type",
               "amount": 1.1,

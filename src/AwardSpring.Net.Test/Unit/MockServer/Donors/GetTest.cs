@@ -95,6 +95,8 @@ public class GetTest : BaseMockServerTest
               "description": "description",
               "notes": "notes",
               "include_soft_credits": true,
+              "level": "Annual",
+              "giving_status": "Recurring",
               "last_changed_at": 1
             }
             """;
